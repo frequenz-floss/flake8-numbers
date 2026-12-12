@@ -18,4 +18,5 @@
 
 ## Bug Fixes
 
+- Fixed numbers being misread, and so wrongly checked, when non-ASCII characters come before them on the same line.
 - Fixed typos and a broken admonition in docstrings.

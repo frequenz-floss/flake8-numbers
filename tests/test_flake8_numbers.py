@@ -125,3 +125,11 @@ def test_binary() -> None:
     _check_okay("-0b1010_1010_1010")
     _check_fail("0b10101010")
     _check_fail("0b1010_10101010")
+
+
+def test_non_ascii_before_number() -> None:
+    """Test numbers after non-ASCII text on the same line."""
+    _check_okay('"é"; x = 1_000')
+    _check_okay('"€€"; x = 0xDEAD_BEEF')
+    _check_fail('"é"; x = 1000')
+    _check_fail('"€€"; x = 1000.123_456')
