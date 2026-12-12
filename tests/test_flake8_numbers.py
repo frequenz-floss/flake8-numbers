@@ -101,6 +101,17 @@ def test_floating_point_decimal() -> None:
     _check_fail("123_456_789.123456_789")
 
 
+def test_scientific_notation() -> None:
+    """Test numbers in scientific notation, with either case of exponent marker."""
+    for marker in ("e", "E"):
+        _check_okay(f"1{marker}10")
+        _check_okay(f"1.5{marker}-3")
+        _check_okay(f"123_456{marker}+3")
+        _check_okay(f"-123_456.123_456{marker}3")
+        _check_fail(f"123456{marker}3")
+        _check_fail(f"1.123456{marker}3")
+
+
 def test_hexadecimal() -> None:
     """Test hexadecimal values require _ modulo 4."""
     _check_okay("0x1")

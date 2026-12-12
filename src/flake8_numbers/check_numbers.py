@@ -196,7 +196,7 @@ class Flake8NumbersChecker:
 
         parts: list[str] = []
         if is_science_notation:
-            e_parts: list[str] = original_literal.split("e")
+            e_parts: list[str] = original_literal.lower().split("e")
             frac_parts: list[str] = e_parts[0].split(".")
             parts = frac_parts + [e_parts[1]]
         elif is_float:
