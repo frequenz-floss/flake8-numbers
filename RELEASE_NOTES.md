@@ -18,5 +18,6 @@
 
 ## Bug Fixes
 
-- Fixed numbers being misread, and so wrongly checked, when non-ASCII characters come before them on the same line.
+- Fixed numbers after non-ASCII characters on the same line being misread, which could cause missed warnings or crashes. Such numbers may now get new `NUM01` warnings.
+- Fixed numbers on the first line of a file that starts with a UTF-8 BOM being misread.
 - Fixed typos and a broken admonition in docstrings.

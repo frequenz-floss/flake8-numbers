@@ -92,7 +92,7 @@ class Flake8NumbersChecker:
         This value is cached on-demand.
         """
         if self._source_lines is None:
-            with open(self._filename, "r", encoding="utf-8") as source_file:
+            with open(self._filename, "r", encoding="utf-8-sig") as source_file:
                 self._source_lines = source_file.readlines()
         return self._source_lines
 
