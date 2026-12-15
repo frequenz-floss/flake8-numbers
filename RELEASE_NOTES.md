@@ -19,3 +19,4 @@
 ## Bug Fixes
 
 - Fixed typos and a broken admonition in docstrings.
+- Fixed a crash on numbers in scientific notation with an uppercase `E`, like `1E10`.
