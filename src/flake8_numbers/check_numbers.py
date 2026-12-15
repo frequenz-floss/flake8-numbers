@@ -92,7 +92,7 @@ class Flake8NumbersChecker:
         This value is cached on-demand.
         """
         if self._source_lines is None:
-            with open(self._filename, "r", encoding="utf-8") as source_file:
+            with open(self._filename, "r", encoding="utf-8-sig") as source_file:
                 self._source_lines = source_file.readlines()
         return self._source_lines
 
@@ -123,8 +123,9 @@ class Flake8NumbersChecker:
         """
         start_line, start_col = node.lineno, node.col_offset
         end_line, end_col = node.end_lineno, node.end_col_offset
+        # The AST column offsets count UTF-8 bytes, not characters.
         original_code = "".join(
-            line[start_col:end_col].strip()
+            line.encode("utf-8")[start_col:end_col].decode("utf-8").strip()
             for line in self.source_lines[start_line - 1 : end_line]
         )
         return original_code

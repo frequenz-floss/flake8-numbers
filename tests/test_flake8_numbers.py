@@ -136,3 +136,38 @@ def test_binary() -> None:
     _check_okay("-0b1010_1010_1010")
     _check_fail("0b10101010")
     _check_fail("0b1010_10101010")
+
+
+def test_non_ascii_before_number() -> None:
+    """Test numbers after non-ASCII text on the same line."""
+    _check_okay('"é"; x = 1_000')
+    _check_okay('"€€"; x = 0xDEAD_BEEF')
+    _check_fail('"é"; x = 1000')
+    _check_fail('"€€"; x = 1000.123_456')
+
+
+def _check_code_with_bom(code: str) -> list[tuple[int, int, str, type]]:
+    """Check code saved in a file that starts with a UTF-8 BOM.
+
+    Args:
+        code: Code to check.
+
+    Returns:
+        List of errors.
+    """
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8-sig") as file:
+        file_contents = "var=" + code + "\n"
+        file.write(file_contents)
+        file.flush()
+        # flake8 strips the BOM before parsing, so the tree doesn't count it.
+        tree = ast.parse(file_contents, file.name)
+        checker = check_numbers.Flake8NumbersChecker(tree, file.name)
+        return list(checker.run())
+
+
+def test_bom_before_number() -> None:
+    """Test numbers on the first line of a file that starts with a UTF-8 BOM."""
+    assert not _check_code_with_bom("1_000")
+    assert len(_check_code_with_bom("1000")) == 1
+    assert not _check_code_with_bom('{"€":1_000}')
+    assert len(_check_code_with_bom('{"€":1000}')) == 1
