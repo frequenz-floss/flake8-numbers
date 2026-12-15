@@ -2,15 +2,7 @@
 
 ## Summary
 
-<!-- Here goes a general summary of what this release is about -->
-
-## Upgrading
-
-<!-- Here goes notes on how to upgrade from previous versions, including deprecations and what they should be replaced with -->
-
-## New Features
-
-<!-- Here goes the main new features and examples or instructions on how to use them -->
+This is a bug fix release. It fixes several crashes, like the ones on numbers with an uppercase exponent marker (`1E10`), on code read from standard input, and on files with a non-UTF-8 source encoding. It also fixes numbers being misread after non-ASCII characters on the same line, so some code may now get `NUM01` warnings that were missed before.
 
 ## Enhancements
 
