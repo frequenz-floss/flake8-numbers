@@ -1,6 +1,7 @@
 """A flake8 plugin to check for numbers and their readability."""
 
 import ast
+import tokenize
 from dataclasses import dataclass
 from importlib import metadata
 from typing import Any, Iterable, Optional, Tuple, Type
@@ -71,28 +72,34 @@ class Flake8NumbersChecker:
     version = metadata.version("flake8-numbers")
     off_by_default = False
 
-    # Important: The parameter names must match exactly the way how flake8 expects them.
-    # This is sadly undocumented and we only found out by looking into the source code.
-    # But it is what it is.
-    def __init__(self, tree: ast.AST, filename: str) -> None:
+    # Important: The parameter names must match exactly the way how flake8 expects them,
+    # as flake8 passes the values by name. See:
+    # https://flake8.pycqa.org/en/latest/plugin-development/plugin-parameters.html
+    def __init__(
+        self, tree: ast.AST, filename: str, lines: Optional[list[str]] = None
+    ) -> None:
         """Initialize the checker.
 
         Args:
             tree: The AST of the file being checked.
             filename: The path to the file being checked.
+            lines: The source lines the AST was built from. If not given, they are
+                read from `filename`.
         """
         self._tree = tree
         self._filename = filename
-        self._source_lines: Optional[list[str]] = None
+        self._source_lines: Optional[list[str]] = lines
 
     @property
     def source_lines(self) -> list[str]:
         """The source lines of the file being checked.
 
-        This value is cached on-demand.
+        If they were not given when creating the checker, they are read from the file
+        on demand and cached.
         """
         if self._source_lines is None:
-            with open(self._filename, "r", encoding="utf-8-sig") as source_file:
+            # Like Python, use the encoding declared in the file, and skip any UTF-8 BOM.
+            with tokenize.open(self._filename) as source_file:
                 self._source_lines = source_file.readlines()
         return self._source_lines
 
