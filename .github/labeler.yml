@@ -56,9 +56,7 @@
       - noxfile.py
 
 "part:code":
-  - all:
-    - changed=files:
-      - any-glob-to-any-files:
-        - "src/**/*.py"
-      - all-globs-to-all-files:
-        - "!**/conftest.py"
+  - changed-files:
+    - all-globs-to-any-file:
+      - "src/**/*.py"
+      - "!**/conftest.py"

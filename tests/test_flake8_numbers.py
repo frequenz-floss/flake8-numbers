@@ -10,7 +10,7 @@ from flake8_numbers import check_numbers
 
 
 def _check_code(code: str) -> list[tuple[int, int, str, type]]:
-    """Check code for errors.
+    """Check code for errors, passing the source lines like flake8 does.
 
     Args:
         code: Code to check.
@@ -18,20 +18,17 @@ def _check_code(code: str) -> list[tuple[int, int, str, type]]:
     Returns:
         List of errors.
     """
-    with tempfile.NamedTemporaryFile(mode="w") as file:
-        file_contents = "var = " + code + "\n"
-        file.write(file_contents)
-        file.flush()
-        tree = ast.parse(file_contents, file.name)
-        print(f"testing number '{code}' in file '{file.name}'")
-        print(f"tree: {tree}")
-        checker = check_numbers.Flake8NumbersChecker(tree, file.name)
-        result = list(checker.run())
-        for error in result:
-            print(f"error: {error}")
-        print(f"result: {result}")
-        return result
-        # return list(checker.run())
+    lines = ["var = " + code + "\n"]
+    tree = ast.parse("".join(lines))
+    print(f"testing number '{code}'")
+    print(f"tree: {tree}")
+    # There is no file to read, like when flake8 checks stdin.
+    checker = check_numbers.Flake8NumbersChecker(tree, "stdin", lines)
+    result = list(checker.run())
+    for error in result:
+        print(f"error: {error}")
+    print(f"result: {result}")
+    return result
 
 
 def _check_okay(code: str) -> None:
@@ -108,8 +105,11 @@ def test_scientific_notation() -> None:
         _check_okay(f"1.5{marker}-3")
         _check_okay(f"123_456{marker}+3")
         _check_okay(f"-123_456.123_456{marker}3")
+        _check_okay(f"1{marker}-100")
+        _check_okay(f"1.797_693{marker}+308")
         _check_fail(f"123456{marker}3")
         _check_fail(f"1.123456{marker}3")
+        _check_fail(f"1{marker}-1000")
 
 
 def test_hexadecimal() -> None:
@@ -146,28 +146,35 @@ def test_non_ascii_before_number() -> None:
     _check_fail('"€€"; x = 1000.123_456')
 
 
-def _check_code_with_bom(code: str) -> list[tuple[int, int, str, type]]:
-    """Check code saved in a file that starts with a UTF-8 BOM.
+def _check_file(contents: str, encoding: str) -> list[tuple[int, int, str, type]]:
+    """Check code saved in a file, letting the checker read the source lines.
 
     Args:
-        code: Code to check.
+        contents: The file contents.
+        encoding: The encoding to save the file with.
 
     Returns:
         List of errors.
     """
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8-sig") as file:
-        file_contents = "var=" + code + "\n"
-        file.write(file_contents)
+    with tempfile.NamedTemporaryFile(mode="w", encoding=encoding) as file:
+        file.write(contents)
         file.flush()
-        # flake8 strips the BOM before parsing, so the tree doesn't count it.
-        tree = ast.parse(file_contents, file.name)
+        # Only the file gets a BOM, so the tree doesn't count it, like the tree from flake8.
+        tree = ast.parse(contents, file.name)
         checker = check_numbers.Flake8NumbersChecker(tree, file.name)
         return list(checker.run())
 
 
 def test_bom_before_number() -> None:
     """Test numbers on the first line of a file that starts with a UTF-8 BOM."""
-    assert not _check_code_with_bom("1_000")
-    assert len(_check_code_with_bom("1000")) == 1
-    assert not _check_code_with_bom('{"€":1_000}')
-    assert len(_check_code_with_bom('{"€":1000}')) == 1
+    assert not _check_file("var=1_000\n", "utf-8-sig")
+    assert len(_check_file("var=1000\n", "utf-8-sig")) == 1
+    assert not _check_file('var={"€":1_000}\n', "utf-8-sig")
+    assert len(_check_file('var={"€":1000}\n', "utf-8-sig")) == 1
+
+
+def test_declared_source_encoding() -> None:
+    """Test numbers in a file that declares a non-UTF-8 source encoding."""
+    declaration = "# -*- coding: latin-1 -*-\n"
+    assert not _check_file(declaration + 'var={"é":1_000}\n', "latin-1")
+    assert len(_check_file(declaration + 'var={"é":1000}\n', "latin-1")) == 1
