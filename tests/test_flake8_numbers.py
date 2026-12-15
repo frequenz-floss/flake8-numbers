@@ -108,8 +108,11 @@ def test_scientific_notation() -> None:
         _check_okay(f"1.5{marker}-3")
         _check_okay(f"123_456{marker}+3")
         _check_okay(f"-123_456.123_456{marker}3")
+        _check_okay(f"1{marker}-100")
+        _check_okay(f"1.797_693{marker}+308")
         _check_fail(f"123456{marker}3")
         _check_fail(f"1.123456{marker}3")
+        _check_fail(f"1{marker}-1000")
 
 
 def test_hexadecimal() -> None:

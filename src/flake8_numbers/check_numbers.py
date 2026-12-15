@@ -199,7 +199,8 @@ class Flake8NumbersChecker:
         if is_science_notation:
             e_parts: list[str] = original_literal.lower().split("e")
             frac_parts: list[str] = e_parts[0].split(".")
-            parts = frac_parts + [e_parts[1]]
+            # The exponent sign is not a digit, so it must not count for grouping.
+            parts = frac_parts + [e_parts[1].lstrip("+-")]
         elif is_float:
             parts = original_literal.split(".")
         elif not is_decimal:
